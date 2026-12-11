@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: postgres-payment-system
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=payment-system
+    ports:
+      - "5432:5432"
+    volumes:
+      - "pgdata:/var/lib/postgresql"
+    networks:
+      - payment-system-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready", "-U", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:8-alpine
+    container_name: redis-payment-system
+    ports:
+      - "6379:6379"
+    networks:
+      - payment-system-network
+
+  nats:
+    image: nats:2.11-alpine
+    container_name: nats-payment-system
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    networks:
+      - payment-system-network
+
+volumes:
+  pgdata:
+
+networks:
+  payment-system-network:
+    driver: bridge
